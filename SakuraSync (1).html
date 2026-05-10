@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SakuraSync 🌸 — Watch Together</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Shippori+Mincho:wght@400;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fdf6ee;--cream-dark:#f5ead8;--cream-deep:#ede0cc;
+  --s50:#fff0f5;--s100:#ffd6e8;--s200:#ffb3d4;--s300:#ff85bb;
+  --s400:#f06090;--s500:#c83070;--s600:#8b1a4a;
+  --blush:#f9dce8;--blush-d:#e8b8cc;
+  --ink:#2a1a20;--ink-m:#5a3545;--ink-l:#8a6070;
+  --white:#fff;
+  --sh-s:rgba(90,30,50,.10);--sh-m:rgba(90,30,50,.18);--sh-h:rgba(90,30,50,.28);
+  --pb:rgba(200,144,58,.25);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* PETALS */
+#pc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5}
+
+/* TREE DECO */
+.sd{position:fixed;pointer-events:none;z-index:0}
+.sd.br{bottom:-20px;right:-15px;width:340px;opacity:.18}
+.sd.tl{top:0;left:-10px;width:250px;opacity:.12;transform:scaleX(-1) rotate(-6deg)}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;position:relative;z-index:1;animation:fu .38s cubic-bezier(.22,1,.36,1)}
+.screen.active{display:flex}
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* TOAST */
+#toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);padding:.6rem 1.4rem;border-radius:100px;font-size:.88rem;opacity:0;transition:opacity .3s,transform .3s;z-index:9999;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px var(--sh-h)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+.mo{position:fixed;inset:0;z-index:500;background:rgba(42,26,32,.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:1rem}
+.mo.active{display:flex;animation:fi .22s ease}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.mb{width:100%;max-width:440px;background:var(--cream);border:2px solid var(--pb);border-radius:24px;padding:2rem;box-shadow:0 30px 80px var(--sh-h);animation:sc .28s cubic-bezier(.22,1,.36,1)}
+@keyframes sc{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+.mtitle{font-family:'Noto Serif JP',serif;font-size:1.2rem;font-weight:600;color:var(--ink);margin-bottom:1.4rem;display:flex;align-items:center;gap:.5rem}
+.mcl{margin-left:auto;background:none;border:none;color:var(--ink-l);cursor:pointer;font-size:1.2rem;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.mcl:hover{background:var(--blush)}
+
+/* FORMS */
+.fg{margin-bottom:1rem}
+.fg label{display:block;font-size:.74rem;font-weight:600;color:var(--ink-m);margin-bottom:.3rem;letter-spacing:.06em;text-transform:uppercase}
+.fg input,.fg select,.fg textarea{width:100%;padding:.7rem 1rem;background:var(--white);border:1.5px solid var(--blush-d);border-radius:12px;color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.95rem;transition:border-color .2s,box-shadow .2s;outline:none}
+.fg input:focus,.fg textarea:focus{border-color:var(--s400);box-shadow:0 0 0 3px rgba(240,96,144,.10)}
+.fg input::placeholder{color:var(--ink-l);opacity:.6}
+
+/* BUTTONS */
+.bp{width:100%;padding:.82rem;background:linear-gradient(135deg,var(--s400),var(--s500));border:none;border-radius:12px;color:#fff;font-family:'DM Sans',sans-serif;font-size:.98rem;font-weight:600;cursor:pointer;transition:transform .15s,box-shadow .2s;box-shadow:0 4px 20px rgba(200,48,112,.30);letter-spacing:.02em}
+.bp:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,48,112,.40)}
+.bp:active{transform:scale(.98)}
+.bs{padding:.62rem 1.2rem;background:var(--cream-dark);border:1.5px solid var(--blush-d);border-radius:10px;color:var(--ink-m);font-family:'DM Sans',sans-serif;font-size:.87rem;font-weight:500;cursor:pointer;transition:background .2s,transform .15s}
+.bs:hover{background:var(--blush);transform:translateY(-1px)}
+.bd{padding:.62rem 1.2rem;background:rgba(220,60,60,.09);border:1.5px solid rgba(220,60,60,.24);border-radius:10px;color:#c03030;font-family:'DM Sans',sans-serif;font-size:.87rem;font-weight:500;cursor:pointer;transition:background .2s}
+.bd:hover{background:rgba(220,60,60,.18)}
+.bsm{padding:.48rem .95rem;background:var(--s400);border:none;border-radius:8px;color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.84rem;transition:background .2s;white-space:nowrap}
+.bsm:hover{background:var(--s500)}
+.bsm.g{background:rgba(255,255,255,.12)}
+.bsm.g:hover{background:rgba(255,255,255,.22)}
+.wf{width:100%}
+
+/* TOPBAR */
+.tb{display:flex;align-items:center;justify-content:space-between;padding:.82rem 1.7rem;background:rgba(253,246,238,.95);border-bottom:1.5px solid var(--pb);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+.tlo{font-family:'Noto Serif JP',serif;font-size:1.12rem;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:.42rem}
+.tlo span{color:var(--s500)}
+.trt{display:flex;align-items:center;gap:.72rem}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--s300),var(--s500));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.84rem;color:#fff;flex-shrink:0;border:2px solid var(--white);box-shadow:0 2px 8px var(--sh-s)}
+.uc{font-size:.87rem;color:var(--ink-m);font-weight:500}
+
+/* AUTH */
+#auth-screen{align-items:center;justify-content:center;flex-direction:column;padding:2rem;
+  background:radial-gradient(ellipse at 25% 35%,rgba(255,182,200,.32) 0%,transparent 55%),
+             radial-gradient(ellipse at 75% 75%,rgba(200,144,58,.11) 0%,transparent 50%),var(--cream)}
+.ahero{text-align:center;margin-bottom:1.8rem}
+.ahero .kj{font-family:'Noto Serif JP',serif;font-size:3.6rem;font-weight:300;color:var(--s500);display:block;line-height:1;text-shadow:0 2px 18px rgba(200,48,112,.18);animation:fi2 .9s cubic-bezier(.22,1,.36,1) .1s both}
+.ahero .an{font-family:'Shippori Mincho',serif;font-size:1.5rem;font-weight:600;color:var(--ink);letter-spacing:.12em;display:block;margin-top:.28rem;animation:fi2 .9s cubic-bezier(.22,1,.36,1) .2s both}
+.ahero .at{font-size:.87rem;color:var(--ink-l);margin-top:.38rem;display:block;animation:fi2 .9s cubic-bezier(.22,1,.36,1) .3s both}
+@keyframes fi2{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+.apl{width:100%;max-width:416px;background:var(--white);border:2px solid var(--pb);border-radius:24px;padding:2.1rem;box-shadow:0 20px 60px var(--sh-m),0 2px 0 rgba(255,255,255,.9) inset;animation:fi2 .9s cubic-bezier(.22,1,.36,1) .35s both}
+.atbs{display:flex;margin-bottom:1.4rem;background:var(--cream-dark);border-radius:12px;padding:4px}
+.atb{flex:1;padding:.58rem;background:none;border:none;color:var(--ink-l);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.89rem;font-weight:500;border-radius:9px;transition:background .2s,color .2s}
+.atb.active{background:var(--white);color:var(--ink);box-shadow:0 2px 8px var(--sh-s)}
+.adiv{display:flex;align-items:center;gap:.72rem;margin:.95rem 0;color:var(--ink-l);font-size:.79rem}
+.adiv::before,.adiv::after{content:'';flex:1;height:1px;background:var(--blush-d)}
+.jb{background:linear-gradient(135deg,var(--s50),var(--blush));border:2px solid var(--s300);border-radius:14px;padding:1.1rem 1.3rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.9rem}
+.jb p{font-size:.88rem;color:var(--ink-m);line-height:1.5}
+.jb strong{color:var(--s600)}
+.errmsg{background:rgba(220,60,60,.08);border:1px solid rgba(220,60,60,.2);border-radius:10px;padding:.58rem .95rem;font-size:.83rem;color:#c03030;margin-bottom:.8rem;display:none}
+
+/* LOBBY */
+#lobby-screen{flex-direction:column}
+.lbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.8rem 2rem;gap:2.3rem}
+.lgreet{text-align:center}
+.lgreet h1{font-family:'Noto Serif JP',serif;font-size:1.85rem;font-weight:600;color:var(--ink);margin-bottom:.32rem}
+.lgreet h1 span{color:var(--s500)}
+.lgreet p{color:var(--ink-l);font-size:.92rem}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:1.1rem;width:100%;max-width:740px}
+.lc{background:var(--white);border:2px solid var(--pb);border-radius:20px;padding:1.65rem 1.4rem;cursor:pointer;text-align:center;transition:transform .24s,box-shadow .24s,border-color .24s;position:relative;overflow:hidden;box-shadow:0 4px 18px var(--sh-s)}
+.lc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--s300),var(--s500));opacity:0;transition:opacity .28s}
+.lc:hover{transform:translateY(-6px);box-shadow:0 16px 38px var(--sh-m);border-color:var(--s300)}
+.lc:hover::after{opacity:1}
+.lci{font-size:2.3rem;margin-bottom:.75rem;display:block}
+.lc h3{font-size:1.02rem;font-weight:600;color:var(--ink);margin-bottom:.32rem}
+.lc p{font-size:.81rem;color:var(--ink-l);line-height:1.62}
+.lrec{width:100%;max-width:740px}
+.slbl{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-l);margin-bottom:.78rem;display:flex;align-items:center;gap:.5rem}
+.slbl::after{content:'';flex:1;height:1px;background:var(--blush-d)}
+
+/* ROOM */
+#room-screen{flex-direction:column;background:var(--cream-deep)}
+.rl{flex:1;display:flex;height:calc(100vh - 57px);overflow:hidden}
+.va{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#1a0e14}
+.vm{flex:1;position:relative;background:#0f0008;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.vpw{width:100%;height:100%;position:relative}
+#mvp{width:100%;height:100%;border:none;display:none}
+.vph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;color:rgba(255,255,255,.3)}
+.vph .bi{font-size:3.8rem}
+.vph p{font-size:.93rem}
+.vph .hint{font-size:.78rem;opacity:.6}
+.vub{position:absolute;bottom:0;left:0;right:0;background:rgba(15,0,8,.92);backdrop-filter:blur(10px);padding:.58rem 1rem;display:flex;gap:.5rem;align-items:center;transform:translateY(100%);transition:transform .28s}
+.va:hover .vub{transform:translateY(0)}
+.vub input{flex:1;padding:.48rem .72rem;background:rgba(255,255,255,.1);border:1px solid rgba(240,96,144,.3);border-radius:8px;color:#fff;font-family:'DM Sans',sans-serif;font-size:.84rem;outline:none}
+.vtl{height:96px;display:flex;gap:4px;padding:4px;background:#0f0008;overflow-x:auto;flex-shrink:0}
+.vt{min-width:128px;height:100%;border-radius:8px;background:linear-gradient(135deg,#1f0a16,#2a1525);border:1.5px solid rgba(240,96,144,.12);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;flex-shrink:0}
+.vt.me{border-color:rgba(240,96,144,.4)}
+.vt video{width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0}
+.tav{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--s300),var(--s600));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;color:#fff;z-index:1}
+.tnm{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:.68rem;color:rgba(255,255,255,.68);padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmu{position:absolute;top:5px;right:5px;font-size:.68rem;display:none}
+.tmu.v{display:block}
+.cbar{display:flex;align-items:center;justify-content:center;gap:.95rem;padding:.82rem 1rem;background:rgba(15,0,8,.95);border-top:1px solid rgba(240,96,144,.1);flex-shrink:0;flex-wrap:wrap}
+.cw{display:flex;flex-direction:column;align-items:center;gap:.22rem}
+.cb{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(240,96,144,.2);background:rgba(255,255,255,.06);color:#fff;font-size:1.15rem;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center}
+.cb:hover{background:rgba(255,255,255,.12);transform:scale(1.08)}
+.cb.on{background:var(--s500);border-color:var(--s400)}
+.cb.dng{background:rgba(200,50,50,.2);border-color:rgba(200,50,50,.4)}
+.cb.dng:hover{background:rgba(200,50,50,.34)}
+.cl{font-size:.63rem;color:rgba(255,255,255,.38);letter-spacing:.04em}
+
+/* SIDEBAR */
+.sb{width:295px;flex-shrink:0;background:#150b11;border-left:1px solid rgba(240,96,144,.12);display:flex;flex-direction:column;transition:width .3s,opacity .3s;overflow:hidden}
+.sb.cls{width:0;opacity:0}
+.sbt{display:flex;border-bottom:1px solid rgba(240,96,144,.1)}
+.sbt button{flex:1;padding:.78rem .28rem;background:none;border:none;color:rgba(255,255,255,.33);font-family:'DM Sans',sans-serif;font-size:.76rem;cursor:pointer;transition:color .2s,background .2s}
+.sbt button.on{color:var(--s300);border-bottom:2px solid var(--s400)}
+.sbt button:hover{background:rgba(255,255,255,.04)}
+.sp{display:none;flex:1;flex-direction:column;overflow:hidden}
+.sp.on{display:flex}
+.rind{display:flex;align-items:center;gap:.38rem;font-size:.7rem;color:rgba(255,255,255,.33);padding:.22rem .72rem;border-bottom:1px solid rgba(240,96,144,.07)}
+.rdot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:bl 2s ease-in-out infinite;flex-shrink:0}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.28}}
+
+/* CHAT */
+.cms{flex:1;overflow-y:auto;padding:.95rem;display:flex;flex-direction:column;gap:.55rem}
+.cms::-webkit-scrollbar{width:4px}
+.cms::-webkit-scrollbar-thumb{background:rgba(240,96,144,.2);border-radius:2px}
+.cm{display:flex;gap:.48rem;align-items:flex-start}
+.cm.sy{justify-content:center}
+.cm.sy .cmb2{background:rgba(240,96,144,.08);border-radius:18px;padding:.28rem .78rem}
+.cm.sy .ct{font-size:.72rem;color:rgba(255,255,255,.33)}
+.cmb2{background:rgba(255,255,255,.06);border-radius:12px;padding:.48rem .72rem;flex:1}
+.cmh{display:flex;align-items:baseline;gap:.38rem;margin-bottom:.18rem}
+.cmn{font-size:.77rem;font-weight:600;color:var(--s300)}
+.cmt{font-size:.66rem;color:rgba(255,255,255,.23)}
+.ct{font-size:.84rem;color:rgba(255,255,255,.74);line-height:1.5;word-break:break-word}
+.rbar{display:flex;gap:.38rem;padding:.48rem .95rem;background:rgba(0,0,0,.18);flex-wrap:wrap}
+.rb{background:none;border:1px solid rgba(240,96,144,.17);border-radius:8px;font-size:.98rem;cursor:pointer;padding:.22rem .48rem;transition:all .14s}
+.rb:hover{background:rgba(240,96,144,.14);transform:scale(1.14)}
+.cia{display:flex;gap:.48rem;padding:.72rem;border-top:1px solid rgba(240,96,144,.1)}
+.ci{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(240,96,144,.2);border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;font-size:.87rem;padding:.48rem .72rem;resize:none;outline:none;max-height:78px}
+.ci::placeholder{color:rgba(255,255,255,.24)}
+.ci:focus{border-color:rgba(240,96,144,.5)}
+.csb{background:var(--s500);border:none;border-radius:10px;color:#fff;cursor:pointer;padding:.48rem .82rem;font-size:.98rem;transition:background .18s}
+.csb:hover{background:var(--s400)}
+
+/* ROOM INFO */
+.ri{flex:1;overflow-y:auto;padding:.95rem;display:flex;flex-direction:column;gap:.72rem}
+.ip{background:rgba(255,255,255,.05);border:1px solid rgba(240,96,144,.11);border-radius:12px;padding:.82rem .95rem}
+.il{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.28);margin-bottom:.38rem}
+.cd{font-family:monospace;font-size:1.75rem;font-weight:700;color:var(--s300);letter-spacing:.2em;margin-bottom:.58rem}
+.cr2{display:flex;gap:.48rem}
+.cb2{flex:1;padding:.38rem;background:rgba(240,96,144,.1);border:1px solid rgba(240,96,144,.2);border-radius:8px;color:var(--s300);font-size:.73rem;cursor:pointer;transition:background .18s}
+.cb2:hover{background:rgba(240,96,144,.2)}
+.ilb{margin-top:.48rem;font-size:.68rem;color:rgba(255,255,255,.28);word-break:break-all;display:none}
+.ilb.sh{display:block}
+
+/* MEMBERS */
+.mi{display:flex;align-items:center;gap:.58rem;padding:.48rem;border-radius:10px}
+.mi:hover{background:rgba(255,255,255,.04)}
+.mav2{width:30px;height:30px;font-size:.72rem;border-radius:50%;background:linear-gradient(135deg,var(--s300),var(--s600));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0}
+.mn{flex:1;font-size:.84rem;color:rgba(255,255,255,.74)}
+.mr{font-size:.66rem;color:var(--s400);background:rgba(240,96,144,.11);padding:.13rem .48rem;border-radius:100px}
+.sdot{width:8px;height:8px;border-radius:50%;background:#4ade80;flex-shrink:0}
+
+/* ROOM BADGE */
+.rbdg{font-family:'DM Sans',sans-serif;font-size:.76rem;font-weight:500;color:rgba(255,240,245,.48);background:rgba(240,96,144,.11);border:1px solid rgba(240,96,144,.2);padding:.22rem .62rem;border-radius:100px;margin-left:.22rem}
+
+/* LINK SHARE */
+.ls{background:var(--cream-dark);border:1.5px solid var(--blush-d);border-radius:12px;padding:.82rem .95rem;margin-bottom:.72rem}
+.ls strong{display:block;font-size:.73rem;color:var(--ink-l);margin-bottom:.28rem;text-transform:uppercase;letter-spacing:.05em}
+.ls span{font-size:.81rem;color:var(--ink-m);word-break:break-all}
+
+/* STATUS */
+.sbn{position:fixed;top:68px;right:1rem;z-index:1000;display:flex;flex-direction:column;gap:.48rem;pointer-events:none}
+.sn{background:rgba(42,26,32,.9);backdrop-filter:blur(10px);color:var(--cream);padding:.48rem .95rem;border-radius:100px;font-size:.81rem;animation:siR .28s ease,soR .28s ease 2.7s forwards;box-shadow:0 4px 18px var(--sh-h)}
+@keyframes siR{from{opacity:0;transform:translateX(38px)}to{opacity:1;transform:none}}
+@keyframes soR{to{opacity:0;transform:translateX(38px)}}
+
+/* EMOJI */
+.ep{position:fixed;font-size:1.9rem;pointer-events:none;z-index:900;animation:ef 1.65s ease-out forwards}
+@keyframes ef{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-130px) scale(1.45)}}
+
+/* RESPONSIVE */
+@media(max-width:620px){
+  .lgrid{grid-template-columns:1fr 1fr}
+  .sb{position:absolute;right:0;top:57px;height:calc(100vh - 57px);z-index:20;box-shadow:-8px 0 30px rgba(0,0,0,.4)}
+}
+@media(max-width:400px){.lgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SAKURA TREE bottom-right -->
+<svg class="sd br" viewBox="0 0 360 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M180 480C180 444 176 408 172 374c-4-30-10-62-14-96" stroke="#7a3b10" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M172 374c-10-18-24-36-38-52" stroke="#7a3b10" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+  <path d="M166 315c10-20 20-40 23-70" stroke="#7a3b10" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M158 278c-14-20-28-40-42-68" stroke="#7a3b10" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M158 278c10-28 20-56 28-92" stroke="#7a3b10" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M186 186c-14-24-28-48-38-76" stroke="#7a3b10" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M186 186c14-28 30-52 44-86" stroke="#7a3b10" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="148" cy="102" r="54" fill="#ffb3d4" opacity=".80"/>
+  <circle cx="120" cy="88" r="44" fill="#ffd6e8" opacity=".86"/>
+  <circle cx="176" cy="88" r="48" fill="#ff85bb" opacity=".70"/>
+  <circle cx="145" cy="58" r="42" fill="#ffd6e8" opacity=".80"/>
+  <circle cx="178" cy="68" r="38" fill="#ffb3d4" opacity=".76"/>
+  <circle cx="230" cy="94" r="50" fill="#ff85bb" opacity=".76"/>
+  <circle cx="252" cy="68" r="42" fill="#ffd6e8" opacity=".80"/>
+  <circle cx="212" cy="56" r="40" fill="#ffb3d4" opacity=".76"/>
+  <circle cx="116" cy="200" r="48" fill="#ffd6e8" opacity=".76"/>
+  <circle cx="92" cy="184" r="40" fill="#ffb3d4" opacity=".80"/>
+  <circle cx="132" cy="178" r="42" fill="#ff85bb" opacity=".70"/>
+  <circle cx="196" cy="180" r="45" fill="#ffb3d4" opacity=".76"/>
+  <circle cx="222" cy="162" r="40" fill="#ffd6e8" opacity=".80"/>
+  <circle cx="130" cy="305" r="36" fill="#ffd6e8" opacity=".68"/>
+  <circle cx="108" cy="294" r="30" fill="#ffb3d4" opacity=".72"/>
+  <circle cx="128" cy="70" r="4.5" fill="#c83070" opacity=".78"/>
+  <circle cx="158" cy="48" r="4" fill="#f06090" opacity=".78"/>
+  <circle cx="190" cy="56" r="4.5" fill="#c83070" opacity=".78"/>
+  <circle cx="238" cy="78" r="4" fill="#f06090" opacity=".78"/>
+  <circle cx="104" cy="188" r="4" fill="#c83070" opacity=".78"/>
+  <circle cx="224" cy="150" r="4" fill="#f06090" opacity=".78"/>
+</svg>
+
+<!-- BRANCH top-left -->
+<svg class="sd tl" viewBox="0 0 250 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0 220Q50 170 100 136Q146 108 198 66Q232 42 250 12" stroke="#c8903a" stroke-width="2" fill="none"/>
+  <path d="M100 136Q82 112 64 88" stroke="#c8903a" stroke-width="1.5" fill="none"/>
+  <path d="M198 66Q180 48 160 30" stroke="#c8903a" stroke-width="1.5" fill="none"/>
+  <ellipse cx="100" cy="136" rx="26" ry="16" fill="#ffb3d4" opacity=".80" transform="rotate(-15 100 136)"/>
+  <ellipse cx="87" cy="123" rx="22" ry="13" fill="#ffd6e8" opacity=".86"/>
+  <ellipse cx="113" cy="128" rx="24" ry="15" fill="#ff85bb" opacity=".70"/>
+  <ellipse cx="64" cy="86" rx="18" ry="12" fill="#ffd6e8" opacity=".80"/>
+  <ellipse cx="50" cy="79" rx="16" ry="11" fill="#ffb3d4" opacity=".76"/>
+  <ellipse cx="198" cy="66" rx="28" ry="17" fill="#ff85bb" opacity=".76"/>
+  <ellipse cx="215" cy="52" rx="24" ry="15" fill="#ffd6e8" opacity=".80"/>
+  <ellipse cx="162" cy="30" rx="21" ry="13" fill="#ffb3d4" opacity=".76"/>
+  <circle cx="98" cy="126" r="3.2" fill="#c83070" opacity=".78"/>
+  <circle cx="198" cy="54" r="3.2" fill="#f06090" opacity=".78"/>
+</svg>
+
+<!-- PETALS -->
+<canvas id="pc"></canvas>
+<!-- TOAST -->
+<div id="toast"></div>
+<!-- NOTIFS -->
+<div class="sbn" id="sbn"></div>
+
+<!-- ══════════════ AUTH ══════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="ahero">
+    <span class="kj">桜の同期</span>
+    <span class="an">SakuraSync</span>
+    <span class="at">Watch together · Chat together · Be together 🌸</span>
+  </div>
+  <div class="apl">
+    <div class="jb" id="auth-jb" style="display:none">
+      <span style="font-size:1.9rem">🗝️</span>
+      <p>You've been invited to join <strong id="inv-rn">a room</strong>!<br>Sign in or create an account to join your friend.</p>
+    </div>
+    <div class="errmsg" id="aerr"></div>
+    <div class="atbs">
+      <button class="atb active" id="tab-in" onclick="authTab('in')">Sign In</button>
+      <button class="atb" id="tab-up" onclick="authTab('up')">Register</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="f-in">
+      <div class="fg">
+        <label>Email or Username</label>
+        <input type="text" id="li-em" placeholder="sakura@example.com" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="li-pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="bp" onclick="doLogin()">Enter the Garden ✦</button>
+      <div class="adiv">or</div>
+      <button class="bs wf" onclick="doGuest()">👤 Continue as Guest</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="f-up" style="display:none">
+      <div class="fg">
+        <label>Display Name</label>
+        <input type="text" id="ru-n" placeholder="Your name"/>
+      </div>
+      <div class="fg">
+        <label>Email</label>
+        <input type="email" id="ru-em" placeholder="sakura@example.com"/>
+      </div>
+      <div class="fg">
+        <label>Password</label>
+        <input type="password" id="ru-pw" placeholder="At least 4 characters" onkeydown="if(event.key==='Enter')doReg()"/>
+      </div>
+      <button class="bp" onclick="doReg()">Bloom Into the Garden ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ LOBBY ══════════════ -->
+<div id="lobby-screen" class="screen" style="flex-direction:column">
+  <div class="tb">
+    <div class="tlo">🌸 <span>SakuraSync</span></div>
+    <div class="trt">
+      <span class="uc" id="t-un">Guest</span>
+      <div class="av" id="t-av">G</div>
+      <button class="bs" style="padding:.38rem .95rem;font-size:.81rem" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+  <div class="lbody">
+    <div class="lgreet">
+      <h1>Welcome back, <span id="l-un">Sakura</span> 🌸</h1>
+      <p>Create a room or join a friend's room to watch together</p>
+    </div>
+    <div class="lgrid">
+      <div class="lc" onclick="openModal('mc')">
+        <span class="lci">🌺</span><h3>Create Room</h3>
+        <p>Start a new watch party. Invite friends with a shareable link.</p>
+      </div>
+      <div class="lc" onclick="openJoinM()">
+        <span class="lci">🗝️</span><h3>Join Room</h3>
+        <p>Enter a room code or paste an invite link to join instantly.</p>
+      </div>
+      <div class="lc" onclick="openModal('mqw')">
+        <span class="lci">🎬</span><h3>Quick Watch</h3>
+        <p>Paste a YouTube URL and spin up a watch party in seconds.</p>
+      </div>
+    </div>
+    <div class="lrec" id="l-rec" style="display:none">
+      <div class="slbl">Recent Rooms</div>
+      <div id="l-rl" style="display:flex;flex-direction:column;gap:.55rem"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ROOM ══════════════ -->
+<div id="room-screen" class="screen" style="flex-direction:column">
+  <div class="tb" style="background:rgba(15,0,8,.96);border-color:rgba(240,96,144,.12)">
+    <div class="tlo" style="color:rgba(255,240,245,.9)">
+      🌸 <span style="color:var(--s300)">SakuraSync</span>
+      <span class="rbdg" id="r-bdg">Room</span>
+    </div>
+    <div class="trt">
+      <button class="bsm g" onclick="toggleSB()">💬 Chat</button>
+      <button class="bsm" style="background:rgba(200,60,60,.25);border:none;color:#f08080" onclick="leaveRoom()">🚪 Leave</button>
+    </div>
+  </div>
+  <div class="rl">
+    <!-- VIDEO -->
+    <div class="va">
+      <div class="vm">
+        <div class="vpw">
+          <div class="vph" id="vph">
+            <span class="bi">🎬</span><p>No video playing</p>
+            <p class="hint">Hover here to load a video URL</p>
+          </div>
+          <iframe id="mvp" allowfullscreen allow="autoplay;encrypted-media;picture-in-picture"></iframe>
+        </div>
+        <div class="vub">
+          <span style="font-size:.8rem;color:rgba(255,255,255,.38)">🎬</span>
+          <input type="text" id="v-url" placeholder="Paste YouTube, Vimeo, or direct video URL…"/>
+          <button class="bsm" onclick="loadVid()">▶ Play</button>
+          <button class="bsm g" onclick="clearVid()">✕</button>
+        </div>
+      </div>
+      <div class="vtl" id="vtl"></div>
+      <div class="cbar">
+        <div class="cw"><button class="cb" id="b-mic" onclick="togMic()">🎙️</button><span class="cl">Mic</span></div>
+        <div class="cw"><button class="cb" id="b-cam" onclick="togCam()">📹</button><span class="cl">Cam</span></div>
+        <div class="cw"><button class="cb" id="b-scr" onclick="togScr()">🖥️</button><span class="cl">Share</span></div>
+        <div class="cw"><button class="cb on" id="b-wt" onclick="togWatch()">📺</button><span class="cl">Watch</span></div>
+        <div class="cw"><button class="cb" onclick="openInv()">✉️</button><span class="cl">Invite</span></div>
+        <div class="cw"><button class="cb dng" onclick="leaveRoom()">📵</button><span class="cl">Leave</span></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sb" id="sb">
+      <div class="sbt">
+        <button class="on" onclick="stab('members',this)">👥 Members</button>
+        <button onclick="stab('chat',this)">💬 Chat</button>
+        <button onclick="stab('room',this)">🏠 Room</button>
+      </div>
+      <!-- MEMBERS -->
+      <div class="sp on" id="p-members">
+        <div class="rind"><span class="rdot"></span><span id="mc-n">1</span>/10 online</div>
+        <div style="padding:.7rem;overflow-y:auto;flex:1" id="mlist"></div>
+      </div>
+      <!-- CHAT -->
+      <div class="sp" id="p-chat">
+        <div class="rind"><span class="rdot"></span>Room chat</div>
+        <div class="cms" id="cms"></div>
+        <div class="rbar">
+          <button class="rb" onclick="react('🌸')">🌸</button>
+          <button class="rb" onclick="react('😂')">😂</button>
+          <button class="rb" onclick="react('😮')">😮</button>
+          <button class="rb" onclick="react('❤️')">❤️</button>
+          <button class="rb" onclick="react('👏')">👏</button>
+          <button class="rb" onclick="react('🍿')">🍿</button>
+        </div>
+        <div class="cia">
+          <textarea class="ci" id="ci" placeholder="Say something… 🌸" rows="1" onkeydown="ck(event)" oninput="ar(this)"></textarea>
+          <button class="csb" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+      <!-- ROOM INFO -->
+      <div class="sp" id="p-room">
+        <div class="ri">
+          <div class="ip">
+            <div class="il">Room Code</div>
+            <div class="cd" id="s-cd">------</div>
+            <div class="cr2">
+              <button class="cb2" onclick="cpCode()">📋 Copy Code</button>
+              <button class="cb2" onclick="cpLink()">🔗 Copy Link</button>
+            </div>
+            <div class="ilb" id="s-lb"></div>
+          </div>
+          <div class="ip">
+            <div class="il">Room Name</div>
+            <p style="color:rgba(255,255,255,.74);font-size:.88rem" id="s-rn">—</p>
+          </div>
+          <div class="ip">
+            <div class="il">Video</div>
+            <p style="color:rgba(255,255,255,.48);font-size:.76rem;word-break:break-all" id="s-vu">No video loaded</p>
+          </div>
+          <button class="bd wf" onclick="leaveRoom()">🚪 Leave Room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<!-- CREATE -->
+<div class="mo" id="mc">
+  <div class="mb">
+    <div class="mtitle">🌺 Create a Room <button class="mcl" onclick="closeModal('mc')">✕</button></div>
+    <div class="fg"><label>Room Name</label><input type="text" id="cr-n" placeholder="e.g. Friday Movie Night 🎬"/></div>
+    <div class="fg"><label>Video URL <span style="color:var(--ink-l);font-weight:400">(optional)</span></label><input type="text" id="cr-v" placeholder="https://youtube.com/watch?v=…"/></div>
+    <div class="fg"><label>Max Members</label>
+      <select id="cr-m"><option value="4">4 people</option><option value="6">6 people</option><option value="10" selected>10 people</option></select>
+    </div>
+    <button class="bp" onclick="doCreate()">🌸 Create Room</button>
+  </div>
+</div>
+
+<!-- JOIN -->
+<div class="mo" id="mj">
+  <div class="mb">
+    <div class="mtitle">🗝️ Join a Room <button class="mcl" onclick="closeModal('mj')">✕</button></div>
+    <div class="jb" id="j-jb" style="display:none">
+      <span style="font-size:1.9rem">🌸</span>
+      <p>Room code pre-filled from your invite link!</p>
+    </div>
+    <div class="fg"><label>Room Code or Invite Link</label>
+      <input type="text" id="j-cd" placeholder="e.g. SAKURA42 or paste full invite link" onkeydown="if(event.key==='Enter')doJoin()"/>
+    </div>
+    <button class="bp" onclick="doJoin()">🗝️ Join Room</button>
+  </div>
+</div>
+
+<!-- QUICK WATCH -->
+<div class="mo" id="mqw">
+  <div class="mb">
+    <div class="mtitle">🎬 Quick Watch Party <button class="mcl" onclick="closeModal('mqw')">✕</button></div>
+    <div class="fg"><label>Video URL</label><input type="text" id="qw-v" placeholder="https://youtube.com/watch?v=…"/></div>
+    <div class="fg"><label>Room Name <span style="color:var(--ink-l);font-weight:400">(optional)</span></label><input type="text" id="qw-n" placeholder="Quick Watch Party"/></div>
+    <button class="bp" onclick="doQuick()">▶ Start Watching</button>
+  </div>
+</div>
+
+<!-- INVITE -->
+<div class="mo" id="minv">
+  <div class="mb">
+    <div class="mtitle">✉️ Invite Friends <button class="mcl" onclick="closeModal('minv')">✕</button></div>
+    <p style="color:var(--ink-l);font-size:.84rem;margin-bottom:.95rem">Share this link — friends open it and land straight in your room!</p>
+    <div class="ls"><strong>Invite Link</strong><span id="inv-lk">—</span></div>
+    <button class="bp" onclick="cpInvLink()" style="margin-bottom:.72rem">📋 Copy Invite Link</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:.72rem;padding:.72rem;background:var(--cream-dark);border-radius:12px">
+      <div>
+        <p style="font-size:.73rem;color:var(--ink-l);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.22rem">Room Code</p>
+        <p id="inv-cd" style="font-family:monospace;font-size:1.45rem;font-weight:700;color:var(--s500);letter-spacing:.18em">------</p>
+      </div>
+      <button class="bs" onclick="cpCode2()">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let CU=null, CR=null, roomMembers=[], sbOpen=true;
+let micOn=false, camOn=false, scrOn=false;
+let lStream=null, fTimer=null, syncTimer=null;
+
+// ════════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════════
+const G=(k)=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const getU=()=>G('ss_users')||{};
+const getR=()=>G('ss_rooms')||{};
+const saveU=u=>S('ss_users',u);
+const saveR=r=>S('ss_rooms',r);
+
+// ════════════════════════════════════════════
+//  PETALS
+// ════════════════════════════════════════════
+(()=>{
+  const c=document.getElementById('pc'),x=c.getContext('2d');
+  let W,H,P=[];
+  const rsz=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+  addEventListener('resize',rsz);rsz();
+  class Pt{
+    constructor(){this.r(true)}
+    r(i){this.x=Math.random()*W;this.y=i?Math.random()*H:-18;this.sz=4+Math.random()*7;this.vy=.42+Math.random()*.88;this.vx=-.3+Math.random()*.6;this.a=Math.random()*Math.PI*2;this.va=(Math.random()-.5)*.03;this.op=.3+Math.random()*.5;const c=Math.random();this.col=c<.4?'#ffb3d4':c<.7?'#ff85bb':c<.9?'#ffd6e8':'#f06090'}
+    upd(){this.y+=this.vy;this.x+=this.vx+Math.sin(this.y*.02)*.3;this.a+=this.va;if(this.y>H+18)this.r(false)}
+    drw(){x.save();x.translate(this.x,this.y);x.rotate(this.a);x.globalAlpha=this.op;x.beginPath();x.ellipse(0,0,this.sz,this.sz*.55,0,0,Math.PI*2);x.fillStyle=this.col;x.fill();x.restore()}
+  }
+  for(let i=0;i<30;i++)P.push(new Pt());
+  (function lp(){x.clearRect(0,0,W,H);P.forEach(p=>{p.upd();p.drw()});requestAnimationFrame(lp)})();
+})();
+
+// ════════════════════════════════════════════
+//  INVITE PARAM ON LOAD
+// ════════════════════════════════════════════
+(()=>{
+  const p=new URLSearchParams(location.search);
+  const h=new URLSearchParams(location.hash.replace('#',''));
+  const code=(p.get('room')||p.get('join')||h.get('room')||h.get('join')||'').toUpperCase().trim();
+  if(!code)return;
+  window._pjc=code;
+  const rooms=getR(), rm=rooms[code];
+  const b=document.getElementById('auth-jb');
+  if(b){b.style.display='flex';document.getElementById('inv-rn').textContent=rm?'"'+rm.name+'"':'(code: '+code+')';}
+  const ji=document.getElementById('j-cd');if(ji)ji.value=code;
+  document.getElementById('j-jb').style.display='flex';
+})();
+
+// Auto login from saved session
+addEventListener('DOMContentLoaded',()=>{
+  const me=G('ss_me');
+  if(me){CU=me;enterLobby();}
+});
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+function authTab(t){
+  document.getElementById('f-in').style.display=t==='in'?'':'none';
+  document.getElementById('f-up').style.display=t==='up'?'':'none';
+  document.getElementById('tab-in').classList.toggle('active',t==='in');
+  document.getElementById('tab-up').classList.toggle('active',t==='up');
+  clrErr();
+}
+function showErr(m){const e=document.getElementById('aerr');e.textContent=m;e.style.display='block'}
+function clrErr(){document.getElementById('aerr').style.display='none'}
+
+function doLogin(){
+  clrErr();
+  const em=document.getElementById('li-em').value.trim();
+  const pw=document.getElementById('li-pw').value.trim();
+  if(!em)return showErr('Please enter your email or username.');
+  if(!pw)return showErr('Please enter your password.');
+  const users=getU();
+  const user=Object.values(users).find(u=>u.email===em||u.name.toLowerCase()===em.toLowerCase());
+  if(!user)return showErr('No account found. Please register first! 🌸');
+  if(user.pass!==pw)return showErr('Incorrect password. Try again 🔒');
+  CU=user;S('ss_me',CU);enterLobby();
+}
+
+function doReg(){
+  clrErr();
+  const name=document.getElementById('ru-n').value.trim();
+  const email=document.getElementById('ru-em').value.trim();
+  const pass=document.getElementById('ru-pw').value.trim();
+  if(!name)return showErr('Please enter a display name.');
+  if(!email||!email.includes('@'))return showErr('Please enter a valid email.');
+  if(pass.length<4)return showErr('Password must be at least 4 characters.');
+  const users=getU();
+  if(Object.values(users).find(u=>u.email===email))return showErr('Email already registered. Sign in instead! 🌸');
+  const id='u_'+Date.now();
+  users[id]={id,name,email,pass,createdAt:Date.now()};
+  saveU(users);CU=users[id];S('ss_me',CU);
+  toast('Welcome to SakuraSync, '+name+'! 🌸');
+  enterLobby();
+}
+
+function doGuest(){
+  const n='Guest'+Math.floor(1000+Math.random()*9000);
+  CU={id:'g_'+Date.now(),name:n,email:'',pass:'',isGuest:true};
+  S('ss_me',CU);enterLobby();
+}
+
+function doLogout(){
+  CU=null;CR=null;roomMembers=[];
+  clearFake();clearVid();
+  localStorage.removeItem('ss_me');
+  showScreen('auth-screen');
+}
+
+// ════════════════════════════════════════════
+//  LOBBY
+// ════════════════════════════════════════════
+function enterLobby(){
+  document.getElementById('t-un').textContent=CU.name;
+  document.getElementById('t-av').textContent=CU.name[0].toUpperCase();
+  document.getElementById('l-un').textContent=CU.name;
+  showScreen('lobby-screen');
+  loadRec();
+  if(window._pjc){
+    setTimeout(()=>{openJoinM();document.getElementById('j-cd').value=window._pjc;document.getElementById('j-jb').style.display='flex';},350);
+  }
+}
+
+// ════════════════════════════════════════════
+//  ROOM CREATION / JOIN
+// ════════════════════════════════════════════
+function genCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';
+  for(let i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s;
+}
+
+function doCreate(){
+  const name=document.getElementById('cr-n').value.trim()||'Watch Party 🌸';
+  const videoUrl=document.getElementById('cr-v').value.trim();
+  const max=parseInt(document.getElementById('cr-m').value);
+  const code=genCode();
+  const rooms=getR();
+  const room={code,name,videoUrl,maxMembers:max,createdBy:CU.id,createdByName:CU.name,createdAt:Date.now(),members:{[CU.id]:{id:CU.id,name:CU.name}},messages:[]};
+  rooms[code]=room;saveR(rooms);
+  closeModal('mc');enterRoom(room);
+}
+
+function openJoinM(){
+  openModal('mj');
+  if(window._pjc){document.getElementById('j-cd').value=window._pjc;document.getElementById('j-jb').style.display='flex';}
+}
+
+function doJoin(){
+  let inp=document.getElementById('j-cd').value.trim();
+  if(!inp)return toast('Please enter a room code ⚠️');
+  let code=inp;
+  try{if(inp.includes('http')){const u=new URL(inp);const p=new URLSearchParams(u.search);const h=new URLSearchParams(u.hash.replace('#',''));code=p.get('room')||p.get('join')||h.get('room')||h.get('join')||inp;}}catch{}
+  code=code.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+  const rooms=getR();
+  if(!rooms[code])return toast('Room not found! Check the code 🔍');
+  const room=rooms[code];
+  if(!room.members)room.members={};
+  room.members[CU.id]={id:CU.id,name:CU.name};
+  rooms[code]=room;saveR(rooms);
+  delete window._pjc;closeModal('mj');enterRoom(room);
+}
+
+function doQuick(){
+  const videoUrl=document.getElementById('qw-v').value.trim();
+  if(!videoUrl)return toast('Please paste a video URL ⚠️');
+  const name=document.getElementById('qw-n').value.trim()||'Quick Watch 🎬';
+  const code=genCode();
+  const rooms=getR();
+  const room={code,name,videoUrl,maxMembers:10,createdBy:CU.id,createdByName:CU.name,createdAt:Date.now(),members:{[CU.id]:{id:CU.id,name:CU.name}},messages:[]};
+  rooms[code]=room;saveR(rooms);
+  closeModal('mqw');enterRoom(room);
+}
+
+// ════════════════════════════════════════════
+//  ENTER ROOM
+// ════════════════════════════════════════════
+function enterRoom(room){
+  CR=room;
+  document.getElementById('r-bdg').textContent=room.name;
+  document.getElementById('s-cd').textContent=room.code;
+  document.getElementById('s-rn').textContent=room.name;
+  document.getElementById('s-vu').textContent=room.videoUrl||'No video loaded';
+  document.getElementById('cms').innerHTML='';
+  if(room.videoUrl)loadVidUrl(room.videoUrl);
+  buildTiles(room.members||{});
+  showScreen('room-screen');
+  saveRec(room);
+  // Load existing chat
+  (room.messages||[]).forEach(m=>renderMsg(m.name,m.text,m.sys));
+  setTimeout(()=>sysMsg('🌸 Welcome to '+room.name),280);
+  setTimeout(()=>sysMsg('Room code: '+room.code+' — Share with friends!'),680);
+  if(room.videoUrl)setTimeout(()=>sysMsg('▶ Video loaded — enjoy! 🎬'),1080);
+  startFake();
+  setTimeout(()=>fakeJoin(),5500+Math.random()*4000);
+  // poll for updates from other tabs/shares
+  syncTimer=setInterval(()=>syncRoom(),2500);
+}
+
+function syncRoom(){
+  if(!CR)return;
+  const rooms=getR(), r=rooms[CR.code];if(!r)return;
+  // new messages
+  const ol=(CR.messages||[]).length, fresh=(r.messages||[]).slice(ol);
+  fresh.forEach(m=>renderMsg(m.name,m.text,m.sys));
+  if(fresh.length)CR.messages=r.messages||[];
+  // members
+  if(r.members){CR.members=r.members;buildTiles(r.members);}
+  // video
+  if(r.videoUrl&&r.videoUrl!==CR.videoUrl){
+    CR.videoUrl=r.videoUrl;loadVidUrl(r.videoUrl);
+    document.getElementById('s-vu').textContent=r.videoUrl;
+    sysMsg('▶ Video synced from room');
+  }
+}
+
+// ════════════════════════════════════════════
+//  TILES / MEMBERS
+// ════════════════════════════════════════════
+const fakeUsers=['Yuki','Hana','Ren','Aoi','Mizuki','Sora','Kira','Natsuki'];
+
+function buildTiles(obj){
+  const members=Object.values(obj);
+  roomMembers=members;
+  document.getElementById('mc-n').textContent=members.length;
+  const container=document.getElementById('vtl');
+  const cur=new Set(members.map(m=>'vt-'+m.id));
+  [...container.children].forEach(c=>{if(!cur.has(c.id))c.remove();});
+  members.forEach(m=>{
+    if(document.getElementById('vt-'+m.id))return;
+    const isMe=m.id===CU.id;
+    const t=document.createElement('div');
+    t.className='vt'+(isMe?' me':'');t.id='vt-'+m.id;
+    t.innerHTML=`<div class="tav">${m.name[0].toUpperCase()}</div>${isMe?'<video autoplay muted playsinline></video>':''}<span class="tnm">${esc(m.name)}${isMe?' (You)':''}</span><span class="tmu${isMe&&!micOn?' v':''}">🔇</span>`;
+    container.appendChild(t);
+  });
+  document.getElementById('mlist').innerHTML=members.map((m,i)=>`
+    <div class="mi">
+      <div class="sdot"></div>
+      <div class="mav2">${m.name[0].toUpperCase()}</div>
+      <span class="mn">${esc(m.name)}${m.id===CU.id?' (You)':''}</span>
+      <span class="mr">${m.id===CR.createdBy||i===0?'Host':'Member'}</span>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  CHAT
+// ════════════════════════════════════════════
+function renderMsg(name,text,sys){
+  const msgs=document.getElementById('cms');
+  const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const el=document.createElement('div');
+  if(sys){
+    el.className='cm sy';
+    el.innerHTML=`<div class="cmb2"><div class="ct">${esc(text)}</div></div>`;
+  } else {
+    const me=name===CU.name;
+    el.className='cm';
+    el.innerHTML=`
+      <div class="tav" style="width:25px;height:25px;font-size:.68rem;flex-shrink:0">${(name||'?')[0].toUpperCase()}</div>
+      <div class="cmb2"${me?' style="background:rgba(240,96,144,.11);border:1px solid rgba(240,96,144,.2)"':''}>
+        <div class="cmh"><span class="cmn"${me?' style="color:var(--s200)"':''}>${esc(name)}</span><span class="cmt">${time}</span></div>
+        <div class="ct">${esc(text)}</div>
+      </div>`;
+  }
+  msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sysMsg(t){renderMsg(null,t,true)}
+
+function sendMsg(){
+  const inp=document.getElementById('ci');
+  const text=inp.value.trim();
+  if(!text||!CU||!CR)return;
+  inp.value='';inp.style.height='';
+  const msg={name:CU.name,text,time:Date.now(),sys:false};
+  renderMsg(msg.name,msg.text,false);
+  const rooms=getR();
+  if(rooms[CR.code]){if(!rooms[CR.code].messages)rooms[CR.code].messages=[];rooms[CR.code].messages.push(msg);saveR(rooms);CR.messages=rooms[CR.code].messages;}
+  setTimeout(()=>fakeReply(),1400+Math.random()*2400);
+}
+function ck(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function ar(el){el.style.height='';el.style.height=Math.min(el.scrollHeight,78)+'px'}
+
+function react(em){
+  epop(em);
+  const msg={name:CU.name,text:em,time:Date.now(),sys:false};
+  renderMsg(msg.name,msg.text,false);
+  const rooms=getR();
+  if(CR&&rooms[CR.code]){if(!rooms[CR.code].messages)rooms[CR.code].messages=[];rooms[CR.code].messages.push(msg);saveR(rooms);}
+}
+function epop(e){
+  const el=document.createElement('div');el.className='ep';el.textContent=e;
+  el.style.left=(18+Math.random()*62)+'%';el.style.bottom='110px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1750);
+}
+
+// ════════════════════════════════════════════
+//  FAKE ACTIVITY
+// ════════════════════════════════════════════
+const FL=['This is amazing! 🌸','omg I love this!!','Wait what 😂','haha YES','can we rewatch that scene','same tbh','🌸🌸🌸','the vibe is immaculate rn','brb getting snacks 🍿','💖','this is my fav part','sakura theme goes hard','I missed this scene!','lmao no way','👀'];
+const QL=['lol','same!!','💯','exactly','🌸','haha yes','omg','fr fr'];
+
+function startFake(){
+  fTimer=setInterval(()=>{
+    const others=roomMembers.filter(m=>m.id!==CU.id);
+    if(others.length>0&&Math.random()>.45){
+      const u=others[Math.floor(Math.random()*others.length)];
+      renderMsg(u.name,FL[Math.floor(Math.random()*FL.length)],false);
+      if(Math.random()>.7)epop(['🌸','😂','❤️','🍿','👏'][Math.floor(Math.random()*5)]);
+    }
+  },8500+Math.random()*6500);
+}
+function clearFake(){
+  if(fTimer){clearInterval(fTimer);fTimer=null}
+  if(syncTimer){clearInterval(syncTimer);syncTimer=null}
+}
+function fakeReply(){
+  const others=roomMembers.filter(m=>m.id!==CU.id);
+  if(others.length>0){const u=others[Math.floor(Math.random()*others.length)];renderMsg(u.name,QL[Math.floor(Math.random()*QL.length)],false);}
+}
+function fakeJoin(){
+  if(!CR)return;
+  const cur=new Set(roomMembers.map(m=>m.name));
+  const opts=fakeUsers.filter(n=>!cur.has(n));if(!opts.length)return;
+  const name=opts[Math.floor(Math.random()*opts.length)];
+  const id='fk_'+Date.now();
+  const rooms=getR();
+  if(rooms[CR.code]){rooms[CR.code].members[id]={id,name};saveR(rooms);}
+  CR.members[id]={id,name};
+  buildTiles(CR.members);
+  sysMsg('🌸 '+name+' joined the room');
+  notif('🌸 '+name+' joined!');
+}
+
+// ════════════════════════════════════════════
+//  INVITE
+// ════════════════════════════════════════════
+function invLink(){return location.origin+location.pathname+'?room='+(CR?CR.code:'')}
+function openInv(){
+  document.getElementById('inv-lk').textContent=invLink();
+  document.getElementById('inv-cd').textContent=CR?CR.code:'—';
+  openModal('minv');
+}
+function cpInvLink(){cp(invLink(),'Invite link copied! 🌸')}
+function cpCode2(){cp(CR?CR.code:'','Room code copied! 📋')}
+function cpCode(){cp(CR?CR.code:'','Room code copied! 📋')}
+function cpLink(){
+  const l=invLink();
+  const el=document.getElementById('s-lb');el.textContent=l;el.classList.add('sh');
+  cp(l,'Invite link copied! 🔗');
+}
+function cp(text,msg){
+  if(navigator.clipboard){navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>toast(text));}
+  else{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);toast(msg);}
+}
+
+// ════════════════════════════════════════════
+//  RECENT ROOMS
+// ════════════════════════════════════════════
+function saveRec(room){
+  const k='ss_rc_'+(CU?CU.id:'g');
+  let r=G(k)||[];
+  r=r.filter(x=>x.code!==room.code);
+  r.unshift({code:room.code,name:room.name,joinedAt:Date.now()});
+  S(k,r.slice(0,5));
+}
+function loadRec(){
+  if(!CU)return;
+  const k='ss_rc_'+CU.id;
+  const r=G(k)||[];
+  const sec=document.getElementById('l-rec'),list=document.getElementById('l-rl');
+  if(!r.length){sec.style.display='none';return}
+  sec.style.display='';
+  list.innerHTML=r.map(x=>`
+    <div onclick="rejoin('${x.code}')" style="background:var(--white);border:1.5px solid var(--pb);border-radius:13px;padding:.82rem 1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 12px var(--sh-s);transition:transform .2s,box-shadow .2s"
+      onmouseenter="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px var(--sh-m)'"
+      onmouseleave="this.style.transform='';this.style.boxShadow='0 3px 12px var(--sh-s)'">
+      <div>
+        <p style="font-weight:600;font-size:.88rem;color:var(--ink);margin-bottom:.12rem">${esc(x.name)}</p>
+        <p style="font-size:.76rem;color:var(--ink-l)">Code: <span style="font-family:monospace;font-weight:600;color:var(--s500)">${x.code}</span></p>
+      </div>
+      <span style="font-size:.78rem;color:var(--s400);font-weight:500">Rejoin →</span>
+    </div>`).join('');
+}
+function rejoin(code){
+  const rooms=getR();
+  if(!rooms[code])return toast('This room no longer exists 😢');
+  const room=rooms[code];
+  if(!room.members)room.members={};
+  room.members[CU.id]={id:CU.id,name:CU.name};
+  rooms[code]=room;saveR(rooms);enterRoom(room);
+}
+
+// ════════════════════════════════════════════
+//  VIDEO
+// ════════════════════════════════════════════
+function embedUrl(url){
+  if(!url)return'';
+  const yt=url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if(yt)return'https://www.youtube.com/embed/'+yt[1]+'?autoplay=1&rel=0';
+  const vm=url.match(/vimeo\.com\/(\d+)/);
+  if(vm)return'https://player.vimeo.com/video/'+vm[1]+'?autoplay=1';
+  const dm=url.match(/dailymotion\.com\/video\/([a-zA-Z0-9]+)/);
+  if(dm)return'https://www.dailymotion.com/embed/video/'+dm[1];
+  return url;
+}
+function loadVidUrl(url){
+  const em=embedUrl(url),ifr=document.getElementById('mvp'),ph=document.getElementById('vph');
+  if(em){ifr.src=em;ifr.style.display='';ph.style.display='none';}
+  document.getElementById('s-vu').textContent=url;
+}
+function loadVid(){
+  const url=document.getElementById('v-url').value.trim();
+  if(!url)return toast('Please enter a video URL ⚠️');
+  loadVidUrl(url);
+  sysMsg('▶ Video updated: '+url.slice(0,50)+(url.length>50?'…':''));
+  if(CR){const rooms=getR();if(rooms[CR.code]){rooms[CR.code].videoUrl=url;saveR(rooms);CR.videoUrl=url;}}
+  toast('Video loaded! 🎬');
+}
+function clearVid(){
+  const ifr=document.getElementById('mvp');
+  ifr.src='';ifr.style.display='none';
+  document.getElementById('vph').style.display='flex';
+  document.getElementById('v-url').value='';
+  document.getElementById('s-vu').textContent='No video loaded';
+  const sv=document.getElementById('scrvid');if(sv)sv.style.display='none';
+}
+
+// ════════════════════════════════════════════
+//  MEDIA CONTROLS
+// ════════════════════════════════════════════
+function togMic(){
+  micOn=!micOn;
+  const btn=document.getElementById('b-mic');
+  btn.classList.toggle('on',micOn);btn.textContent=micOn?'🎙️':'🔇';
+  const t=document.getElementById('vt-'+CU.id);
+  if(t){const m=t.querySelector('.tmu');if(m)m.classList.toggle('v',!micOn);}
+  toast(micOn?'🎙️ Mic on':'🔇 Mic muted');
+  if(micOn){navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{lStream=s}).catch(()=>{micOn=false;btn.classList.remove('on');toast('Mic access denied ⚠️');});}
+  else if(lStream)lStream.getAudioTracks().forEach(t=>t.stop());
+}
+function togCam(){
+  camOn=!camOn;
+  const btn=document.getElementById('b-cam');btn.classList.toggle('on',camOn);
+  if(camOn){
+    navigator.mediaDevices.getUserMedia({video:true}).then(stream=>{
+      lStream=stream;
+      const t=document.getElementById('vt-'+CU.id);
+      if(t){const v=t.querySelector('video');if(v){v.srcObject=stream;v.style.display='';}const a=t.querySelector('.tav');if(a)a.style.display='none';}
+      toast('📹 Camera on');
+    }).catch(()=>{camOn=false;btn.classList.remove('on');toast('Camera access denied ⚠️');});
+  } else {
+    if(lStream)lStream.getVideoTracks().forEach(t=>t.stop());
+    const t=document.getElementById('vt-'+CU.id);
+    if(t){const v=t.querySelector('video');if(v)v.style.display='none';const a=t.querySelector('.tav');if(a)a.style.display='';}
+    toast('📹 Camera off');
+  }
+}
+function togScr(){
+  if(!scrOn){
+    navigator.mediaDevices.getDisplayMedia({video:true}).then(stream=>{
+      scrOn=true;document.getElementById('b-scr').classList.add('on');
+      let sv=document.getElementById('scrvid');
+      if(!sv){sv=document.createElement('video');sv.id='scrvid';sv.autoplay=true;sv.muted=true;sv.style.cssText='width:100%;height:100%;object-fit:contain;position:absolute;inset:0;z-index:2;';document.getElementById('mvp').parentNode.appendChild(sv);}
+      sv.srcObject=stream;sv.style.display='';
+      document.getElementById('vph').style.display='none';document.getElementById('mvp').style.display='none';
+      toast('🖥️ Screen sharing started');
+      stream.getVideoTracks()[0].onended=()=>{scrOn=false;sv.style.display='none';document.getElementById('vph').style.display='flex';document.getElementById('b-scr').classList.remove('on');toast('Screen sharing stopped');};
+    }).catch(()=>toast('Screen share denied or cancelled'));
+  } else {
+    scrOn=false;document.getElementById('b-scr').classList.remove('on');
+    const sv=document.getElementById('scrvid');if(sv)sv.style.display='none';
+    document.getElementById('vph').style.display='flex';toast('Screen sharing stopped');
+  }
+}
+function togWatch(){const b=document.getElementById('b-wt');b.classList.toggle('on');toast(b.classList.contains('on')?'📺 Watch party mode':'📹 Video call mode');}
+
+// ════════════════════════════════════════════
+//  LEAVE ROOM
+// ════════════════════════════════════════════
+function leaveRoom(){
+  if(CR){const rooms=getR();if(rooms[CR.code]&&rooms[CR.code].members){delete rooms[CR.code].members[CU.id];saveR(rooms);}}
+  clearFake();clearVid();
+  document.getElementById('cms').innerHTML='';
+  CR=null;roomMembers=[];
+  showScreen('lobby-screen');
+  toast('You left the room 🌸');
+}
+
+// ════════════════════════════════════════════
+//  SIDEBAR
+// ════════════════════════════════════════════
+function toggleSB(){sbOpen=!sbOpen;document.getElementById('sb').classList.toggle('cls',!sbOpen);}
+function stab(tab,el){
+  document.querySelectorAll('.sbt button').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.sp').forEach(p=>p.classList.remove('on'));
+  if(el)el.classList.add('on');
+  const p=document.getElementById('p-'+tab);if(p)p.classList.add('on');
+  if(tab==='chat')setTimeout(()=>{const m=document.getElementById('cms');m.scrollTop=m.scrollHeight},45);
+}
+
+// ════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){document.getElementById(id).classList.remove('active')}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('active')}));
+
+// ════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+let _tt=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');if(_tt)clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2800);}
+function notif(msg){const b=document.getElementById('sbn');const el=document.createElement('div');el.className='sn';el.innerHTML=msg;b.appendChild(el);setTimeout(()=>el.remove(),3100);}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>
